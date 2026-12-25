@@ -2,7 +2,7 @@
 
 A Brazilian restaurant dashboard built with Next.js, React and TypeScript. The interactive register sits alongside sample orders, inventory levels and weekly sales. The interface uses Brazilian Portuguese and formats amounts in BRL.
 
-[Interactive browser simulation](https://raw.githack.com/Carlosjunior4/food-service-pdv/portfolio-review/docs/index.html) · [CI runs](https://github.com/Carlosjunior4/food-service-pdv/actions/workflows/ci.yml) · [Tests](tests/cart.test.mjs) · [Open in StackBlitz](https://stackblitz.com/github/Carlosjunior4/food-service-pdv/tree/portfolio-review)
+[Interactive browser simulation](https://raw.githack.com/Carlosjunior4/food-service-pdv/main/docs/index.html) · [CI runs](https://github.com/Carlosjunior4/food-service-pdv/actions/workflows/ci.yml) · [Tests](tests/cart.test.mjs) · [Open in StackBlitz](https://stackblitz.com/github/Carlosjunior4/food-service-pdv/tree/main)
 
 ## Try the register
 
