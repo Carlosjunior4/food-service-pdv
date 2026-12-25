@@ -635,7 +635,7 @@ button {
   font-size: 9px;
   margin-top: -6px;
 }
-+ .orders-panel {
+.orders-panel {
   padding-bottom: 10px;
 }
 .orders-panel .panel-heading {
@@ -785,7 +785,7 @@ td small {
 .outline-button:hover {
   background: #eff8f0;
 }
-+ .pos-panel {
+.pos-panel {
   background: #fbfcfa;
   padding: 20px 21px 21px;
 }
@@ -943,7 +943,7 @@ td small {
   opacity: 0.45;
   cursor: not-allowed;
 }
-+ @media (max-width:1050px) {
+@media (max-width:1050px) {
   .metrics-grid {
     grid-template-columns: repeat(2, 1fr);
   }
@@ -963,7 +963,7 @@ td small {
     padding: 0 24px;
   }
 }
-+ @media (max-width:720px) {
+@media (max-width:720px) {
   .sidebar {
     display: none;
   }

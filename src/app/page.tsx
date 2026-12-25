@@ -56,32 +56,34 @@ const orders = [
     tone: "orange",
   },
 ];
+import { totalCents, formatPrice } from "./cart";
+
 const products = [
   {
     name: "Cheeseburger artesanal",
     category: "Lanches",
-    price: "R$ 32,00",
+    priceCents: 3200,
     color: "#e9b949",
     emoji: "🍔",
   },
   {
     name: "Batata rústica",
     category: "Acompanhamentos",
-    price: "R$ 18,00",
+    priceCents: 1800,
     color: "#d98252",
     emoji: "🍟",
   },
   {
     name: "Limonada da casa",
     category: "Bebidas",
-    price: "R$ 12,00",
+    priceCents: 1200,
     color: "#b7c95d",
     emoji: "🍋",
   },
   {
     name: "Brownie com sorvete",
     category: "Sobremesas",
-    price: "R$ 22,00",
+    priceCents: 2200,
     color: "#9c7059",
     emoji: "🍨",
   },
@@ -96,9 +98,13 @@ const navItems = [
 
 export default function Home() {
   const [activeNav, setActiveNav] = useState("Visão geral");
-  const [cart, setCart] = useState<string[]>([]);
+  const [cart, setCart] = useState<(typeof products)[number][]>([]);
   const [showNotification, setShowNotification] = useState(false);
-  const addToCart = (name: string) => setCart((current) => [...current, name]);
+  const [receipt, setReceipt] = useState("");
+  function addToCart(product: (typeof products)[number]) {
+    setReceipt("");
+    setCart((current) => [...current, product]);
+  }
   const removeFromCart = (index: number) =>
     setCart((current) => current.filter((_, itemIndex) => itemIndex !== index));
 
@@ -393,7 +399,7 @@ export default function Home() {
                   <button
                     className="product-card"
                     key={product.name}
-                    onClick={() => addToCart(product.name)}
+                    onClick={() => addToCart(product)}
                   >
                     <div
                       className="product-art"
@@ -404,7 +410,7 @@ export default function Home() {
                     <div>
                       <strong>{product.name}</strong>
                       <span>{product.category}</span>
-                      <b>{product.price}</b>
+                      <b>{formatPrice(product.priceCents)}</b>
                     </div>
                     <Plus className="product-plus" size={17} />
                   </button>
@@ -425,11 +431,11 @@ export default function Home() {
                 ) : (
                   <div className="cart-items">
                     {cart.map((item, index) => (
-                      <div className="cart-item" key={`${item}-${index}`}>
-                        <span>{item}</span>
+                      <div className="cart-item" key={`${item.name}-${index}`}>
+                        <span>{item.name} · {formatPrice(item.priceCents)}</span>
                         <button
                           onClick={() => removeFromCart(index)}
-                          aria-label={`Remover ${item}`}
+                          aria-label={`Remover ${item.name}`}
                         >
                           <X size={14} />
                         </button>
@@ -440,15 +446,20 @@ export default function Home() {
                 <div className="cart-total">
                   <span>Total</span>
                   <strong>
-                    R$ {(cart.length * 32).toFixed(2).replace(".", ",")}
+                    {formatPrice(totalCents(cart))}
                   </strong>
                 </div>
                 <button
                   className="checkout-button"
+                  onClick={() => {
+                    setReceipt("Venda simulada de " + formatPrice(totalCents(cart)));
+                    setCart([]);
+                  }}
                   disabled={cart.length === 0}
                 >
-                  Ir para pagamento <ArrowUpRight size={16} />
+                  Simular venda <ArrowUpRight size={16} />
                 </button>
+                <div role="status">{receipt}</div>
               </div>
             </div>
           </section>

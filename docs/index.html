@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Food Service | Interactive example</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101b29;color:#f4f7fa;font:17px/1.55 system-ui}
+main{width:min(660px,92%);margin:8vh auto}
+small,a{color:#7fe6ca}
+h1{font-size:clamp(32px,7vw,54px);line-height:1.1;letter-spacing:-.04em;margin:18px 0}
+p,li{color:#bfcede}
+section{background:#1c2e43;border-radius:18px;padding:clamp(16px,4vw,32px);margin:28px 0}
+output{display:block;font-size:clamp(22px,5vw,34px);font-weight:650;margin-bottom:20px}
+button{background:#91edd1;color:#102536;border:0;border-radius:8px;font:600 15px system-ui;padding:13px;margin:3px;cursor:pointer}
+button:hover{background:white}
+button:last-child{background:#344b64;color:white}
+ol{padding-left:24px;overflow-wrap:anywhere}
+</style>
+<main>
+<small>CARLOS JUNIOR / INTERACTIVE EXAMPLE</small>
+<h1>Food Service</h1>
+<p>Build a mixed basket, remove the last item or complete a simulated sale.</p>
+<section>
+<output></output>
+<button>+ R$ 32</button>
+<button>+ R$ 18</button>
+<button>+ R$ 12</button>
+<button>+ R$ 22</button>
+<button>Undo item</button>
+<button>Checkout</button>
+<button onclick="location.reload()">Reset</button>
+<ol aria-live="polite"></ol>
+</section>
+<p>Browser simulation with sample data. No API calls or persistent storage.</p>
+<a href="https://github.com/Carlosjunior4/food-service-pdv/tree/portfolio-review">Explore the implementation on GitHub →</a>
+</main>
+<script>
+const cart = [];
+function describe() {
+  return 'R$ ' + (cart.reduce((sum, price) => sum + price, 0) / 100).toFixed(2) + ' · ' + cart.length + ' items';
+}
+function run(i) {
+  if (i < 4) {
+    cart.push([3200, 1800, 1200, 2200][i]);
+    return 'Added · ' + describe();
+  }
+  if (!cart.length) return 'Empty basket';
+  if (i === 4) return 'Removed R$ ' + cart.pop() / 100;
+  const receipt = describe();
+  cart.length = 0;
+  return 'Simulated sale · ' + receipt;
+}
+const summary = document.querySelector('output');
+summary.textContent = describe();
+document.querySelectorAll('section button:not(:last-of-type)').forEach((button, index) => {
+  button.onclick = () => {
+    const event = document.createElement('li');
+    event.textContent = run(index);
+    summary.textContent = describe();
+    document.querySelector('ol').prepend(event);
+  };
+});
+</script>
+</html>
