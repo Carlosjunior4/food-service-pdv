@@ -54,7 +54,7 @@ button {
 }
 .brand strong {
   display: block;
-  font: 700 21px "Space Grotesk";
+  font: 700 21px "Space Grotesk", system-ui, sans-serif;
   letter-spacing: -0.7px;
 }
 .brand strong span {
@@ -356,7 +356,7 @@ button {
   margin: 0 0 9px;
 }
 .welcome-row h1 {
-  font: 600 28px "Space Grotesk";
+  font: 600 28px "Space Grotesk", system-ui, sans-serif;
   letter-spacing: -1px;
   margin: 0;
 }
@@ -433,7 +433,7 @@ button {
   font-size: 10px;
 }
 .metric-value {
-  font: 600 20px "Space Grotesk";
+  font: 600 20px "Space Grotesk", system-ui, sans-serif;
   display: block;
   margin-top: 3px;
   letter-spacing: -0.5px;
@@ -479,7 +479,7 @@ button {
 .panel-heading h2,
 .pos-heading h2 {
   margin: 0;
-  font: 600 15px "Space Grotesk";
+  font: 600 15px "Space Grotesk", system-ui, sans-serif;
   letter-spacing: -0.3px;
 }
 .panel-heading button {
@@ -498,7 +498,7 @@ button {
   margin-top: 20px;
 }
 .sales-summary strong {
-  font: 600 24px "Space Grotesk";
+  font: 600 24px "Space Grotesk", system-ui, sans-serif;
 }
 .sales-summary .positive {
   color: #438e6a;
@@ -603,7 +603,7 @@ button {
   display: block;
 }
 .donut strong {
-  font: 600 23px "Space Grotesk";
+  font: 600 23px "Space Grotesk", system-ui, sans-serif;
 }
 .donut span {
   color: #99a19b;
@@ -822,7 +822,7 @@ td small {
 }
 .product-grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
 }
 .product-card {
@@ -931,7 +931,7 @@ td small {
   font-size: 10px;
 }
 .cart-total strong {
-  font: 600 16px "Space Grotesk";
+  font: 600 16px "Space Grotesk", system-ui, sans-serif;
 }
 .checkout-button {
   width: 100%;
@@ -1050,4 +1050,48 @@ td small {
   .lower-grid {
     margin-bottom: 14px;
   }
+}
+
+.panel, .content { scroll-margin-top: 84px; }
+.table-wrap { max-height: 340px; }
+td:first-child small { white-space: normal; max-width: 180px; }
+.cart-items { max-height: 190px; }
+.cart-item { font-size: 12px; align-items: center; gap: 8px; }
+.stepper { display: flex; gap: 8px; align-items: center; }
+.stepper button, .order-detail button, .mobile-links button {
+  display: grid; place-items: center; border: 0; border-radius: 8px;
+  background: #e8f3eb; color: #215b40; min-height: 34px; min-width: 34px;
+}
+.order-detail {
+  margin: auto; padding: 24px; width: min(360px, 92vw);
+  color: var(--ink); border: none; border-radius: 14px;
+}
+.order-detail form { float: right; }
+.order-detail p { margin: 16px 0; }
+.order-detail::backdrop { background: #11251f66; }
+.mobile-links { display: none; }
+@media (max-width:720px) {
+  .mobile-links { display: flex; gap: 6px; flex-wrap: wrap; padding: 12px; }
+  .mobile-links button { padding: 0 10px; }
+  .breadcrumb { display: none; }
+  .top-actions { flex: 1; min-width: 0; }
+  .search-box { flex: 1; min-width: 0; }
+  .search-box input { display: block; width: 100%; min-width: 0; font-size: 14px; }
+  .stepper button { min-width: 44px; min-height: 44px; }
+}
+
+.panel, .cart-box, .product-grid, .product-card { min-width: 0; }
+.product-card strong { white-space: normal; overflow-wrap: anywhere; }
+.product-card span { overflow-wrap: anywhere; color: #657065; }
+.cart-box [role=status] { color: #215b40; font-size: 13px; }
+.cart-box [role=status]:not(:empty) { margin-top: 10px; }
+.restock { border: 0; margin: 14px 0 0; padding: 0; font-size: 13px; }
+.restock label { display: block; margin-top: 8px; }
+@media (max-width: 480px) {
+  .product-grid { grid-template-columns: 1fr; }
+  .product-card strong, .product-card b { font-size: 13px; }
+  .product-card span, .bar span { font-size: 10px; }
+  .sales-summary { flex-wrap: wrap; }
+  .donut-area { flex-wrap: wrap; }
+  .bar-group:nth-child(5) span { display: none; }
 }

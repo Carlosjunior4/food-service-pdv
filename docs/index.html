@@ -1,65 +1,105 @@
 <!doctype html>
-<html lang="en">
+<html lang="pt-BR">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Food Service | Interactive example</title>
+<title>Food Service | Balcão</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#101b29;color:#f4f7fa;font:17px/1.55 system-ui}
-main{width:min(660px,92%);margin:8vh auto}
-small,a{color:#7fe6ca}
-h1{font-size:clamp(32px,7vw,54px);line-height:1.1;letter-spacing:-.04em;margin:18px 0}
-p,li{color:#bfcede}
-section{background:#1c2e43;border-radius:18px;padding:clamp(16px,4vw,32px);margin:28px 0}
-output{display:block;font-size:clamp(22px,5vw,34px);font-weight:650;margin-bottom:20px}
-button{background:#91edd1;color:#102536;border:0;border-radius:8px;font:600 15px system-ui;padding:13px;margin:3px;cursor:pointer}
-button:hover{background:white}
-button:last-child{background:#344b64;color:white}
-ol{padding-left:24px;overflow-wrap:anywhere}
+* { box-sizing: border-box }
+body { margin: 0; font: 16px/1.5 system-ui, sans-serif; font-variant-numeric: tabular-nums }
+main { width: min(92%, 850px); margin: clamp(24px,7vh,88px) auto }
+h1 { font-size: clamp(30px,5vw,48px); line-height: 1.1; letter-spacing: -.04em }
+button, input, select { font: inherit; padding: .65rem .85rem; border-radius: 7px; min-height: 44px }
+button { cursor: pointer; border: none; font-weight: 600 }
+button:disabled { opacity: .45; cursor: default }
+button:focus-visible { outline: 3px solid currentColor; outline-offset: 3px }
+a { color: inherit }
+output { display: block }
+body { background: #f4f2ea; color: #253e30 }
+h1 { font-family: Georgia, serif }
+.grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,310px),1fr)); gap: 22px }
+section { background: white; padding: 20px; border-radius: 16px }
+button { background: #226447; color: white }
+#menu button, li, footer { display: flex; align-items: center; justify-content: space-between; gap: 6px }
+#menu button { width: 100%; text-align: left; background: #e8efe6; color: #224732; margin: 10px 0 }
+#menu span { white-space: nowrap }
+ul { padding: 0 }
+li { padding: 10px 0; border-bottom: 1px dashed #c9c8bc }
+li button { color: #7d3925; background: #fff0e6 }
+footer { flex-wrap: wrap }
+output { font-size: 1.5rem; font-weight: 700 }
+#receipt { white-space: pre-line }
+a { color: #226447 }
 </style>
+</head>
+<body>
 <main>
-<small>CARLOS JUNIOR / INTERACTIVE EXAMPLE</small>
-<h1>Food Service</h1>
-<p>Build a mixed basket, remove the last item or complete a simulated sale.</p>
-<section>
-<output></output>
-<button>+ R$ 32</button>
-<button>+ R$ 18</button>
-<button>+ R$ 12</button>
-<button>+ R$ 22</button>
-<button>Undo item</button>
-<button>Checkout</button>
-<button onclick="location.reload()">Reset</button>
-<ol aria-live="polite"></ol>
-</section>
-<p>Browser simulation with sample data. No API calls or persistent storage.</p>
-<a href="https://github.com/Carlosjunior4/food-service-pdv/tree/main">Explore the implementation on GitHub →</a>
+<a href="https://github.com/Carlosjunior4/food-service-pdv">Food Service / Código do PDV</a>
+<h1>Pedido de balcão</h1>
+<div class="grid">
+<section id="menu"><h2>Cardápio</h2>Toque no produto para adicionar uma unidade.</section>
+<section><h2>Comanda</h2><ul></ul>
+<footer><output></output><button id="pay">Simular venda</button></footer>
+<p id="receipt" role="status"></p></section>
+</div>
+<p>Caixa de demonstração. Os pedidos ficam nesta aba e nenhum pagamento é feito.</p>
 </main>
 <script>
-const cart = [];
-function describe() {
-  return 'R$ ' + (cart.reduce((sum, price) => sum + price, 0) / 100).toFixed(2) + ' · ' + cart.length + ' items';
-}
-function run(i) {
-  if (i < 4) {
-    cart.push([3200, 1800, 1200, 2200][i]);
-    return 'Added · ' + describe();
+const products = [
+  ["Cheeseburger artesanal", 3200], ["Batata rústica", 1800],
+  ["Limonada da casa", 1200], ["Brownie com sorvete", 2200]
+];
+const brl = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
+const basket = new Map();
+const pay = document.querySelector("#pay");
+const receipt = document.querySelector("#receipt");
+let number = 1049;
+let total = 0;
+
+function render() {
+  const list = document.querySelector("ul");
+  list.replaceChildren();
+  total = 0;
+  for (const [product, count] of basket) {
+    const [name, cents] = product;
+    total += cents * count;
+    const item = document.createElement("li");
+    item.textContent = count + " × " + name + " · " + brl.format(cents * count / 100);
+    const minus = document.createElement("button");
+    minus.textContent = "−";
+    minus.setAttribute("aria-label", "Diminuir " + name);
+    minus.onclick = () => {
+      if (count === 1) basket.delete(product);
+      else basket.set(product, count - 1);
+      render();
+    };
+    item.append(minus);
+    list.append(item);
   }
-  if (!cart.length) return 'Empty basket';
-  if (i === 4) return 'Removed R$ ' + cart.pop() / 100;
-  const receipt = describe();
-  cart.length = 0;
-  return 'Simulated sale · ' + receipt;
+  document.querySelector("output").textContent = brl.format(total / 100);
+  pay.disabled = basket.size === 0;
 }
-const summary = document.querySelector('output');
-summary.textContent = describe();
-document.querySelectorAll('section button:not(:last-of-type)').forEach((button, index) => {
+
+for (const product of products) {
+  const button = document.createElement("button");
+  button.textContent = product[0];
+  const price = document.createElement("span");
+  price.textContent = brl.format(product[1] / 100);
+  button.append(price);
   button.onclick = () => {
-    const event = document.createElement('li');
-    event.textContent = run(index);
-    summary.textContent = describe();
-    document.querySelector('ol').prepend(event);
+    receipt.textContent = "";
+    basket.set(product, (basket.get(product) || 0) + 1);
+    render();
   };
-});
+  document.querySelector("#menu").append(button);
+}
+pay.onclick = () => {
+  const lines = Array.from(basket, ([product, n]) => n + " × " + product[0]);
+  receipt.textContent = ["Pedido #" + number++ + " · " + brl.format(total / 100), ...lines].join("\n");
+  basket.clear();
+  render();
+};
+render();
 </script>
+</body>
 </html>
