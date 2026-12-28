@@ -7,3 +7,22 @@ export function formatPrice(cents: number) {
 export function totalCents(items: ReadonlyArray<{ priceCents: number }>) {
   return items.reduce((sum, item) => sum + item.priceCents, 0);
 }
+
+export function groupItems<T extends { name: string; priceCents: number }>(cart: readonly T[]) {
+  const lines = new Map<string, { product: T; quantity: number }>();
+  for (const product of cart) {
+    const line = lines.get(product.name);
+    if (line) line.quantity++;
+    else lines.set(product.name, { product, quantity: 1 });
+  }
+  return Array.from(lines.values());
+}
+
+function normalize(text: string) {
+  return text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+}
+
+export function matchesSearch(query: string, ...fields: string[]) {
+  const text = normalize(fields.join(" "));
+  return normalize(query.trim()).split(/\s+/).every(word => text.includes(word));
+}

@@ -1,5 +1,6 @@
 "use client";
 
+import { totalCents, formatPrice, groupItems, matchesSearch } from "./cart";
 import { useState } from "react";
 import {
   ArrowDownRight,
@@ -14,7 +15,7 @@ import {
   Package,
   Plus,
   Search,
-  Settings,
+  Minus,
   ShoppingBag,
   ShoppingCart,
   Store,
@@ -56,7 +57,7 @@ const orders = [
     tone: "orange",
   },
 ];
-import { totalCents, formatPrice } from "./cart";
+
 
 const products = [
   {
@@ -90,7 +91,7 @@ const products = [
 ];
 const navItems = [
   { label: "Visão geral", icon: LayoutDashboard },
-  { label: "Pedidos", icon: ShoppingBag, badge: "12" },
+  { label: "Pedidos", icon: ShoppingBag },
   { label: "PDV", icon: Store },
   { label: "Estoque", icon: Package, badge: "3", alert: true },
   { label: "Relatórios", icon: FileText },
@@ -105,8 +106,33 @@ export default function Home() {
     setReceipt("");
     setCart((current) => [...current, product]);
   }
-  const removeFromCart = (index: number) =>
-    setCart((current) => current.filter((_, itemIndex) => itemIndex !== index));
+  const [query, setQuery] = useState("");
+  const [sales, setSales] = useState<typeof orders>([]);
+  const [showList, setShowList] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [detail, setDetail] = useState<(typeof orders)[number] | null>(null);
+  const lines = groupItems(cart);
+  const menu = products.filter(p => matchesSearch(query, p.name, p.category));
+  const visibleOrders = [...sales, ...orders].filter(o =>
+    matchesSearch(query, o.customer, o.id, o.items, o.status)
+  );
+
+  function navigate(label: string) {
+    setMobileOpen(false);
+    setActiveNav(label);
+    document.getElementById(label === "Visão geral" ? "inicio" : label)?.focus();
+  }
+
+  function checkout() {
+    if (!cart.length) return;
+    const id = "#" + (1049 + sales.length);
+    const total = formatPrice(totalCents(cart));
+    const items = lines.map(({ product, quantity }) => quantity + " × " + product.name).join(", ");
+    setSales([{ id, items, total, customer: "Balcão", status: "Em preparo", tone: "orange" }, ...sales]);
+    setReceipt("Pedido " + id + " · " + total + " · Venda simulada");
+    setQuery("");
+    setCart([]);
+  }
 
   return (
     <main className="app-shell">
@@ -138,7 +164,7 @@ export default function Home() {
             <button
               className={`nav-item ${activeNav === label ? "active" : ""}`}
               key={label}
-              onClick={() => setActiveNav(label)}
+              onClick={() => navigate(label)}
             >
               <Icon size={18} />
               <span>{label}</span>
@@ -148,13 +174,7 @@ export default function Home() {
             </button>
           ))}
           <p className="nav-label second">GESTÃO</p>
-          <button
-            className={`nav-item ${activeNav === "Configurações" ? "active" : ""}`}
-            onClick={() => setActiveNav("Configurações")}
-          >
-            <Settings size={18} />
-            <span>Configurações</span>
-          </button>
+
         </nav>
         <div className="sidebar-bottom">
           <div className="help-box">
@@ -176,7 +196,7 @@ export default function Home() {
       </aside>
       <section className="workspace">
         <header className="topbar">
-          <button className="mobile-menu" aria-label="Abrir menu">
+          <button className="mobile-menu" aria-label="Menu" aria-expanded={mobileOpen} onClick={() => setMobileOpen(!mobileOpen)}>
             <Menu size={20} />
           </button>
           <div className="breadcrumb">
@@ -188,7 +208,10 @@ export default function Home() {
             <div className="search-box">
               <Search size={17} />
               <input
-                aria-label="Buscar"
+                type="search"
+                value={query}
+                onChange={event => setQuery(event.target.value)}
+                aria-label="Buscar pedido ou produto"
                 placeholder="Buscar pedido, produto..."
               />
             </div>
@@ -207,12 +230,15 @@ export default function Home() {
               </div>
             )}
             <div className="date-chip">
-              <span className="live-dot" /> Hoje, 24 de maio{" "}
+              <span className="live-dot" /> 24 de maio{" "}
               <ChevronDown size={14} />
             </div>
           </div>
         </header>
-        <div className="content">
+        {mobileOpen && <nav className="mobile-links" aria-label="Atalhos">
+          {navItems.map(({label}) => <button key={label} onClick={() => navigate(label)}>{label}</button>)}
+        </nav>}
+        <div className="content" id="inicio" tabIndex={-1}>
           <div className="welcome-row">
             <div>
               <p className="eyebrow">SÁBADO, 24 DE MAIO DE 2025</p>
@@ -220,17 +246,17 @@ export default function Home() {
                 Bom dia, Rafaela <span>👋</span>
               </h1>
               <p className="subtitle">
-                Aqui está o resumo da sua operação hoje.
+                Resumo do turno de sábado · Dados de demonstração
               </p>
             </div>
-            <button className="primary-button">
+            <button className="primary-button" onClick={() => { setQuery(""); navigate("PDV"); }}>
               <Plus size={17} /> Novo pedido
             </button>
           </div>
           <section className="metrics-grid" aria-label="Indicadores do dia">
             <Metric
               icon={<CircleDollarSign />}
-              label="Vendas hoje"
+              label="Vendas do turno"
               value="R$ 4.286,50"
               change="18,4%"
               direction="up"
@@ -266,8 +292,8 @@ export default function Home() {
             />
           </section>
           <div className="dashboard-grid">
-            <section className="panel sales-panel">
-              <PanelHeading title="Vendas da semana" action="Ver relatório" />
+            <section className="panel sales-panel" id="Relatórios" tabIndex={-1}>
+              <PanelHeading title="Vendas da semana" />
               <div className="sales-summary">
                 <strong>R$ 18.940,20</strong>
                 <span className="positive">
@@ -278,7 +304,7 @@ export default function Home() {
               <SalesChart />
             </section>
             <section className="panel channels-panel">
-              <PanelHeading title="Pedidos por canal" action="Detalhes" />
+              <PanelHeading title="Pedidos por canal" />
               <div className="donut-area">
                 <div className="donut">
                   <div>
@@ -310,8 +336,8 @@ export default function Home() {
             </section>
           </div>
           <div className="lower-grid">
-            <section className="panel orders-panel">
-              <PanelHeading title="Pedidos recentes" action="Ver todos" />
+            <section className="panel orders-panel" id="Pedidos" tabIndex={-1}>
+              <PanelHeading title="Pedidos recentes" />
               <div className="table-wrap">
                 <table>
                   <thead>
@@ -324,7 +350,8 @@ export default function Home() {
                     </tr>
                   </thead>
                   <tbody>
-                    {orders.map((order) => (
+                    {visibleOrders.length === 0 && <tr><td colSpan={5}>Nenhum pedido encontrado.</td></tr>}
+                    {visibleOrders.map((order) => (
                       <tr key={order.id}>
                         <td>
                           <strong>{order.id}</strong>
@@ -342,7 +369,7 @@ export default function Home() {
                         </td>
                         <td>
                           <button
-                            className="row-menu"
+                            className="row-menu" onClick={() => setDetail(order)}
                             aria-label={`Abrir ${order.id}`}
                           >
                             •••
@@ -354,8 +381,8 @@ export default function Home() {
                 </table>
               </div>
             </section>
-            <section className="panel stock-panel">
-              <PanelHeading title="Estoque em atenção" action="Ver estoque" />
+            <section className="panel stock-panel" id="Estoque" tabIndex={-1}>
+              <PanelHeading title="Estoque em atenção" />
               <div className="stock-list">
                 <StockItem
                   name="Pão brioche"
@@ -376,12 +403,18 @@ export default function Home() {
                   color="yellow"
                 />
               </div>
-              <button className="outline-button">
-                <Package size={16} /> Fazer reposição
+              <button className="outline-button" aria-expanded={showList} onClick={() => setShowList(!showList)}>
+                <Package size={16} /> {showList ? "Fechar lista" : "Lista de reposição"}
               </button>
+              <fieldset className="restock" hidden={!showList}>
+                  <legend>Separar para reposição</legend>
+                  {["Pão brioche", "Queijo cheddar", "Tomate italiano"].map(name =>
+                    <label key={name}><input type="checkbox" /> {name}</label>
+                  )}
+                </fieldset>
             </section>
           </div>
-          <section className="panel pos-panel">
+          <section className="panel pos-panel" id="PDV" tabIndex={-1}>
             <div className="pos-heading">
               <div>
                 <p className="eyebrow">ATENDIMENTO RÁPIDO</p>
@@ -395,7 +428,8 @@ export default function Home() {
             </div>
             <div className="pos-content">
               <div className="product-grid">
-                {products.map((product) => (
+                {menu.length === 0 && <p>Nenhum produto encontrado.</p>}
+                {menu.map((product) => (
                   <button
                     className="product-card"
                     key={product.name}
@@ -430,15 +464,19 @@ export default function Home() {
                   </div>
                 ) : (
                   <div className="cart-items">
-                    {cart.map((item, index) => (
-                      <div className="cart-item" key={`${item.name}-${index}`}>
-                        <span>{item.name} · {formatPrice(item.priceCents)}</span>
-                        <button
-                          onClick={() => removeFromCart(index)}
-                          aria-label={`Remover ${item.name}`}
-                        >
-                          <X size={14} />
-                        </button>
+                    {lines.map(({ product, quantity }) => (
+                      <div className="cart-item" key={product.name}>
+                        <span>{product.name}<br />{formatPrice(product.priceCents * quantity)}</span>
+                        <div className="stepper">
+                          <button aria-label={"Diminuir " + product.name} onClick={() =>
+                            setCart(current => current.toSpliced(current.indexOf(product), 1))}>
+                            <Minus size={15} />
+                          </button>
+                          <strong>{quantity}</strong>
+                          <button aria-label={"Adicionar " + product.name} onClick={() => addToCart(product)}>
+                            <Plus size={15} />
+                          </button>
+                        </div>
                       </div>
                     ))}
                   </div>
@@ -451,10 +489,7 @@ export default function Home() {
                 </div>
                 <button
                   className="checkout-button"
-                  onClick={() => {
-                    setReceipt("Venda simulada de " + formatPrice(totalCents(cart)));
-                    setCart([]);
-                  }}
+                  onClick={checkout}
                   disabled={cart.length === 0}
                 >
                   Simular venda <ArrowUpRight size={16} />
@@ -465,6 +500,16 @@ export default function Home() {
           </section>
         </div>
       </section>
+      {detail && (
+        <dialog className="order-detail" aria-label={"Pedido " + detail.id}
+          ref={el => { if (el && !el.open) el.showModal(); }} onClose={() => setDetail(null)}>
+          <form method="dialog"><button aria-label="Fechar"><X size={18} /></button></form>
+          <h2>Pedido {detail.id}</h2>
+          <p>{detail.customer} · {detail.status}</p>
+          <p>{detail.items}</p>
+          <strong>{detail.total}</strong>
+        </dialog>
+      )}
     </main>
   );
 }
@@ -501,15 +546,8 @@ function Metric({
     </div>
   );
 }
-function PanelHeading({ title, action }: { title: string; action: string }) {
-  return (
-    <div className="panel-heading">
-      <h2>{title}</h2>
-      <button>
-        {action} <ArrowUpRight size={14} />
-      </button>
-    </div>
-  );
+function PanelHeading({ title }: { title: string }) {
+  return <div className="panel-heading"><h2>{title}</h2></div>;
 }
 function Legend({
   color,
@@ -574,9 +612,8 @@ function SalesChart() {
               className={`bar ${index === 5 ? "today" : ""}`}
               style={{ height: `${height}%` }}
             >
-              <span>
-                R$ {index === 5 ? "4.286" : index === 4 ? "3.810" : ""}
-              </span>
+              {index === 5 && <span>R$ 4.286</span>}
+              {index === 4 && <span>R$ 3.810</span>}
             </div>
             <small>
               {["dom", "seg", "ter", "qua", "qui", "sex", "sáb"][index]}
