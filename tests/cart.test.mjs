@@ -23,3 +23,10 @@ test("finds products, customers and order numbers regardless of accents", () => 
   assert.ok(matchesSearch("  ", "Limonada"));
   assert.equal(matchesSearch("café", "Batata"), false);
 });
+
+test("accepts pasted separators without matching unrelated orders", () => {
+  assert.ok(matchesSearch("batata-rustica", "Batata rústica"));
+  assert.ok(matchesSearch("Joao, #1048", "João Silva", "#1048"));
+  assert.equal(matchesSearch("Joao, #1047", "João Silva", "#1048"), false);
+  assert.equal(matchesSearch("---", "Limonada"), false);
+});

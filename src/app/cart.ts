@@ -24,5 +24,7 @@ function normalize(text: string) {
 
 export function matchesSearch(query: string, ...fields: string[]) {
   const text = normalize(fields.join(" "));
-  return normalize(query.trim()).split(/\s+/).every(word => text.includes(word));
+  if (!query.trim()) return true;
+  const words = normalize(query).split(/[\s,-]+/).filter(Boolean);
+  return words.length > 0 && words.every(word => text.includes(word));
 }
